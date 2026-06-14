@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Secure File Sharing</title>
+</head>
+<body>
+
+<h1>Secure File Sharing System</h1>
+
+<h2>Upload File</h2>
+
+<input type="file" id="fileInput">
+<button onclick="uploadFile()">Upload</button>
+
+<hr>
+
+<h2>Daftar File (refresh manual dulu)</h2>
+
+<ul id="fileList">
+    <li>Laporan Struktur.docx</li>
+    <li>Screenshot.png</li>
+</ul>
+
+<script>
+async function uploadFile() {
+
+    const file = document.getElementById("fileInput").files[0];
+
+    if (!file) {
+        alert("Pilih file dulu!");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = async function () {
+
+        const base64 = reader.result.split(",")[1];
+
+        try {
+            const res = await fetch(
+                "https://jl8gob93uc.execute-api.us-east-1.amazonaws.com/prod/upload",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        filename: file.name,
+                        filedata: base64
+                    })
+                }
+            );
+
+            const text = await res.text();
+
+            console.log("RESPONSE:", text);
+
+            alert("Upload sukses!");
+            location.reload();
+
+        } catch (err) {
+            console.log("ERROR:", err);
+            alert("Upload gagal (cek CORS)");
+        }
+    };
+
+    reader.readAsDataURL(file);
+}
+</script>
+
+</body>
+</html>
